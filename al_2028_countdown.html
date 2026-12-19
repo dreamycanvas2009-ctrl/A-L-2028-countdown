@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2028 A/L Exam Countdown</title>
+<style>
+:root{color-scheme:dark;--bg:#081225;--panel:#111f38;--accent:#72e2d1;--muted:#a9b8ce}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#17345b 0%,#081225 58%);font-family:system-ui,-apple-system,"Noto Sans Sinhala",sans-serif;color:#f7fbff}
+main{width:min(760px,100%);text-align:center}
+.kicker{letter-spacing:.18em;color:var(--accent);font-size:.82rem;font-weight:700}
+h1{font-size:clamp(2rem,7vw,4.2rem);line-height:1.08;margin:14px 0}
+.subtitle{color:var(--muted);margin:0 0 30px}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.unit{background:linear-gradient(160deg,#192c4a,#101d34);border:1px solid #2a4265;border-radius:18px;padding:24px 8px;box-shadow:0 16px 35px #0003}
+.num{font-size:clamp(2rem,8vw,4rem);font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.label{font-size:.75rem;letter-spacing:.12em;color:var(--muted);margin-top:6px}
+.note{color:var(--muted);font-size:.9rem;margin:24px auto 30px;max-width:560px}
+.settings{background:#0d1a30;border:1px solid #263c5d;border-radius:16px;padding:18px;text-align:left}
+.settings h2{font-size:1rem;margin:0 0 12px}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+input,button{font:inherit;border-radius:10px;padding:11px 13px}
+input{flex:1;min-width:190px;background:#071225;color:white;border:1px solid #3a5275}
+button{background:var(--accent);color:#06201d;border:0;font-weight:750;cursor:pointer}
+.small{font-size:.78rem;color:var(--muted);margin:10px 0 0}
+footer{color:#8294ad;font-size:.8rem;margin-top:22px}
+@media(max-width:480px){.timer{gap:7px}.unit{padding:17px 3px;border-radius:13px}.label{font-size:.62rem}.settings{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">YOUR GOAL • YOUR FUTURE</div>
+  <h1>2028 A/L EXAM</h1>
+  <p class="subtitle">විභාගයට තව කොච්චර කාලයක්ද?</p>
+  <section class="timer" aria-live="polite">
+    <div class="unit"><div class="num" id="days">000</div><div class="label">DAYS</div></div>
+    <div class="unit"><div class="num" id="hours">00</div><div class="label">HOURS</div></div>
+    <div class="unit"><div class="num" id="minutes">00</div><div class="label">MINUTES</div></div>
+    <div class="unit"><div class="num" id="seconds">00</div><div class="label">SECONDS</div></div>
+  </section>
+  <p class="note" id="message">අද කරන පුංචි උත්සාහය හෙට ලොකු ජයග්‍රහණයක් වේවි. දිගටම උත්සාහ කරන්න!</p>
+  <section class="settings">
+    <h2>විභාග දිනය වෙනස් කරන්න</h2>
+    <div class="controls">
+      <input type="datetime-local" id="examDate" aria-label="Exam date and time">
+      <button id="save">Save date</button>
+    </div>
+    <p class="small" id="dateNote">දැනට භාවිතා වන්නේ තාවකාලික දිනයකි. නිල දිනය ලැබුණු පසු මෙතැනින් වෙනස් කරන්න.</p>
+  </section>
+  <footer>All the best for your 2028 A/Ls ✦</footer>
+</main>
+<script>
+const dateInput=document.getElementById('examDate');
+const message=document.getElementById('message');
+const defaultDate='2028-11-01T08:00';
+let target=new Date(localStorage.getItem('al2028ExamDate')||defaultDate);
+function pad(n){return String(n).padStart(2,'0')}
+function update(){
+  const diff=target.getTime()-Date.now();
+  if(diff<=0){
+    ['days','hours','minutes','seconds'].forEach(id=>document.getElementById(id).textContent='00');
+    message.textContent='ඔබගේ Countdown දිනය පැමිණ ඇත. ඔබට ජය!';
+    return;
+  }
+  const days=Math.floor(diff/86400000);
+  const hours=Math.floor(diff%86400000/3600000);
+  const minutes=Math.floor(diff%3600000/60000);
+  const seconds=Math.floor(diff%60000/1000);
+  document.getElementById('days').textContent=String(days).padStart(3,'0');
+  document.getElementById('hours').textContent=pad(hours);
+  document.getElementById('minutes').textContent=pad(minutes);
+  document.getElementById('seconds').textContent=pad(seconds);
+}
+function localValue(d){
+ const offset=d.getTimezoneOffset()*60000;
+ return new Date(d.getTime()-offset).toISOString().slice(0,16);
+}
+dateInput.value=localValue(target);
+document.getElementById('save').addEventListener('click',()=>{
+ const chosen=new Date(dateInput.value);
+ if(!dateInput.value||Number.isNaN(chosen.getTime())){
+   message.textContent='කරුණාකර නිවැරදි දිනයක් තෝරන්න.';
+   return;
+ }
+ target=chosen;
+ localStorage.setItem('al2028ExamDate',target.toISOString());
+ message.textContent='දිනය සාර්ථකව වෙනස් කළා. ඔබට ජය!';
+ update();
+});
+update();
+setInterval(update,1000);
+</script>
+</body>
+</html>
